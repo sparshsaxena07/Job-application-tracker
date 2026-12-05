@@ -33,7 +33,32 @@
 <div class="rates-row">
     <div class="rate-chip">Interview rate &nbsp;<strong>{{ interview_rate }}%</strong></div>
     <div class="rate-chip">Offer rate &nbsp;<strong>{{ offer_rate }}%</strong></div>
+    <div class="rate-chip">Upcoming follow-ups &nbsp;<strong>{{ upcoming_follow_ups_count }}</strong></div>
+    {% if overdue_follow_ups_count %}
+        <div class="rate-chip rate-chip-overdue">Overdue follow-ups &nbsp;<strong>{{ overdue_follow_ups_count }}</strong></div>
+    {% endif %}
 </div>
+
+{% if follow_ups %}
+<div class="section-label">Follow-up Reminders</div>
+<div class="followup-grid">
+    {% for item in follow_ups %}
+        <a href="{% url 'application_detail' item.pk %}" class="followup-card {% if item.is_follow_up_overdue %}followup-overdue{% else %}followup-upcoming{% endif %}">
+            <div class="followup-top">
+                <strong>{{ item.company_name }}</strong>
+                <span class="badge {% if item.is_follow_up_overdue %}badge-R{% else %}badge-I{% endif %}">
+                    {% if item.is_follow_up_overdue %}Overdue{% else %}Upcoming{% endif %}
+                </span>
+            </div>
+            <div class="followup-role">{{ item.role }}</div>
+            <div class="followup-date">Follow up: {{ item.follow_up_date|date:"j F Y" }}</div>
+            {% if item.follow_up_notes %}
+                <div class="followup-notes">{{ item.follow_up_notes|truncatechars:80 }}</div>
+            {% endif %}
+        </a>
+    {% endfor %}
+</div>
+{% endif %}
 
 <!-- FILTER -->
 <div class="section-label">Filter &amp; Search</div>
@@ -50,6 +75,7 @@
         {% if current_status or query %}
             <a href="?" class="btn btn-secondary">Clear</a>
         {% endif %}
+        <a href="{% url 'export_applications' %}?status={{ current_status|urlencode }}&q={{ query|urlencode }}" class="btn btn-secondary">Export CSV</a>
     </div>
 </form>
 
@@ -61,28 +87,44 @@
                 <th>Company</th>
                 <th>Role</th>
                 <th>Status</th>
-                <th>Date</th>
+                <th>Applied Date</th>
+                <th>Follow-up</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
             {% for app in page_obj %}
             <tr>
-                <td><strong>{{ app.company_name }}</strong></td>
+                <td>
+                    <a href="{% url 'application_detail' app.pk %}" class="company-link">
+                        <strong>{{ app.company_name }}</strong>
+                    </a>
+                </td>
                 <td>{{ app.role }}</td>
                 <td>
                     <span class="badge badge-{{ app.status }}">{{ app.get_status_display }}</span>
                 </td>
-                <td class="td-date">{{ app.application_date|date:"j F Y"  }}</td>
+                <td class="td-date">{{ app.application_date|date:"j F Y" }}</td>
+                <td class="td-date">
+                    {% if app.follow_up_date %}
+                        <span class="{% if app.is_follow_up_overdue %}text-overdue{% endif %}">
+                            {{ app.follow_up_date|date:"j M Y" }}
+                            {% if app.is_follow_up_overdue %}(Overdue){% endif %}
+                        </span>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
                 <td class="td-actions">
+                    <a href="{% url 'application_detail' app.pk %}" class="action-link action-edit">Details</a>
                     <a href="{% url 'edit_application' app.pk %}" class="action-link action-edit">Edit</a>
                     <a href="{% url 'delete_application' app.pk %}" class="action-link action-delete">Delete</a>
                 </td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="5" class="td-empty">
-                    No applications yet. <a href="{% url 'create_application' %}">Add your first one →</a>
+                <td colspan="6" class="td-empty">
+                    No applications found. <a href="{% url 'create_application' %}">Add your first one →</a>
                 </td>
             </tr>
             {% endfor %}
@@ -94,13 +136,13 @@
 {% if page_obj.paginator.num_pages > 1 %}
 <div class="pagination">
     {% if page_obj.has_previous %}
-        <a href="?page=1{% if current_status %}&status={{ current_status }}{% endif %}{% if query %}&q={{ query }}{% endif %}">« First</a>
-        <a href="?page={{ page_obj.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if query %}&q={{ query }}{% endif %}">‹ Prev</a>
+        <a href="?page=1{% if current_status %}&status={{ current_status|urlencode }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">« First</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if current_status %}&status={{ current_status|urlencode }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">‹ Prev</a>
     {% endif %}
     <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
     {% if page_obj.has_next %}
-        <a href="?page={{ page_obj.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if query %}&q={{ query }}{% endif %}">Next ›</a>
-        <a href="?page={{ page_obj.paginator.num_pages }}{% if current_status %}&status={{ current_status }}{% endif %}{% if query %}&q={{ query }}{% endif %}">Last »</a>
+        <a href="?page={{ page_obj.next_page_number }}{% if current_status %}&status={{ current_status|urlencode }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">Next ›</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if current_status %}&status={{ current_status|urlencode }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">Last »</a>
     {% endif %}
 </div>
 {% endif %}

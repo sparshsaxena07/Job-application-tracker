@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="form-wrap">
+    <div class="page-header">
+        <h2>Import Applications from CSV</h2>
+        <p>Bulk upload applications with automatic validation and row-level reporting.</p>
+    </div>
+
+    <div class="form-container card">
+        <p class="csv-hint">
+            Required columns: <code>company_name</code>, <code>role</code>, <code>application_date</code> (<code>YYYY-MM-DD</code>).<br>
+            Optional columns: <code>location</code>, <code>status</code> (<code>A</code>/<code>I</code>/<code>R</code>/<code>O</code> or label), <code>follow_up_date</code>, <code>follow_up_notes</code>, <code>notes</code>.
+        </p>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Import CSV</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+        </form>
+
+        {% if import_summary %}
+        <hr>
+        <div class="section-label">Import Summary</div>
+        <div class="import-summary">
+            <div>Total rows processed: <strong>{{ import_summary.total_rows }}</strong></div>
+            <div>Imported successfully: <strong>{{ import_summary.created_count }}</strong></div>
+            <div>Failed rows: <strong>{{ import_summary.failed_count }}</strong></div>
+        </div>
+
+        {% if import_summary.errors %}
+        <ul class="errorlist" style="margin-top: 1rem;">
+            {% for item in import_summary.errors %}
+                <li>Row {{ item.row }}: {{ item.errors|join:"; " }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

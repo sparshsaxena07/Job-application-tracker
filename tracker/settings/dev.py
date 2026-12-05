@@ -1,16 +1,32 @@
-from .common import *
+"""
+Development settings.
 
+Uses PostgreSQL when DATABASE_URL or POSTGRES_DB is set, otherwise falls back
+to a local SQLite database for quick local development and testing.
+"""
 
-DEBUG = True
+import os
 
-SECRET_KEY = 'django-insecure-l_hnl3z*t8fc*w7=xmy+1p5&dg+c(f4(_j&wy5i#4_o4-)l)uy'
+from .common import *  # noqa: F401, F403
+from .common import BASE_DIR, build_postgres_db_config, env_bool
+
+DEBUG = env_bool('DEBUG', True)
+
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY',
+    'django-insecure-local-dev-only-change-in-production',
+)
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    if host.strip()
+]
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'tracker',
-        'HOST': 'localhost',
-        'USER': 'root',
-        'PASSWORD': 'Aapl189@'
+    'default': build_postgres_db_config(ssl_require=False)
+    or {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }

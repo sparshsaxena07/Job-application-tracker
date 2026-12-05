@@ -23,6 +23,7 @@
             {% if user.is_authenticated %}
                 <span class="nav-greeting">Hello, {{ user.username }}</span>
                 <a href="{% url 'create_application' %}">+ Add Application</a>
+                <a href="{% url 'import_applications' %}">Import CSV</a>
                 <form method="post" action="{% url 'logout' %}" style="display:inline">
                     {% csrf_token %}
                     <button type="submit" class="nav-logout-btn">Logout</button>

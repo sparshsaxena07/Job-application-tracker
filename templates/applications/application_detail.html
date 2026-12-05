@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+    <h2>{{ application.company_name }}</h2>
+    <p>{{ application.role }}{% if application.location %} · {{ application.location }}{% endif %}</p>
+</div>
+
+<div class="card detail-card">
+    <div class="detail-grid">
+        <div>
+            <span class="detail-label">Current Status</span>
+            <div><span class="badge badge-{{ application.status }}">{{ application.get_status_display }}</span></div>
+        </div>
+        <div>
+            <span class="detail-label">Application Date</span>
+            <div>{{ application.application_date|date:"j F Y" }}</div>
+        </div>
+        <div>
+            <span class="detail-label">Follow-up Date</span>
+            <div>
+                {% if application.follow_up_date %}
+                    <span class="{% if application.is_follow_up_overdue %}text-overdue{% endif %}">
+                        {{ application.follow_up_date|date:"j F Y" }}
+                        {% if application.is_follow_up_overdue %}(Overdue){% endif %}
+                    </span>
+                {% else %}
+                    Not scheduled
+                {% endif %}
+            </div>
+        </div>
+        <div>
+            <span class="detail-label">Last Updated</span>
+            <div>{{ application.updated_at|date:"j M Y, H:i" }}</div>
+        </div>
+    </div>
+
+    {% if application.notes %}
+    <div class="detail-section">
+        <span class="detail-label">Application Notes</span>
+        <p class="detail-text">{{ application.notes }}</p>
+    </div>
+    {% endif %}
+
+    {% if application.follow_up_notes %}
+    <div class="detail-section">
+        <span class="detail-label">Follow-up Notes</span>
+        <p class="detail-text">{{ application.follow_up_notes }}</p>
+    </div>
+    {% endif %}
+
+    <div class="form-actions" style="justify-content: flex-start; margin-top: 1.5rem;">
+        <a href="{% url 'edit_application' application.pk %}" class="btn btn-primary">Edit Application</a>
+        <a href="{% url 'delete_application' application.pk %}" class="btn btn-danger">Delete</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+
+<hr>
+
+<div class="section-label">Status History</div>
+<div class="card">
+    {% if status_history %}
+    <ul class="history-list">
+        {% for entry in status_history %}
+        <li class="history-item">
+            <div class="history-transition">
+                {% if entry.previous_status %}
+                    <span class="badge badge-{{ entry.previous_status }}">{{ entry.get_previous_status_display }}</span>
+                    <span class="history-arrow">→</span>
+                {% else %}
+                    <span class="history-created">Created as</span>
+                {% endif %}
+                <span class="badge badge-{{ entry.new_status }}">{{ entry.get_new_status_display }}</span>
+            </div>
+            <div class="history-time">{{ entry.changed_at|date:"j M Y, H:i" }}</div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="td-empty" style="padding: 1rem;">No status transitions recorded yet.</p>
+    {% endif %}
+</div>
+
+{% endblock %}
